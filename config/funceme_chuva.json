@@ -1,0 +1,11 @@
+{
+  "url": "https://cdn.funceme.br/calendario/postos/postos.zip",
+  "descoberto_em": "https://chuvas.funceme.br/main.js",
+  "acesso": "2026-11-30T17:16:36Z",
+  "last_modified": "Mon, 30 Nov 2026 17:11:58 GMT",
+  "bytes": 3817072,
+  "sha256": "080902ef0605e783974d47fa04cb4349be7b6bb981a42d8f220d5791fe068a46",
+  "arquivo": "data/raw/funceme/postos.zip",
+  "membros_zip": 844,
+  "nota": "Retrato baixado na sondagem exploratória de 2026-11-30, antes desta etapa existir no pipeline: mesmo URL, descoberto no mesmo script, TLS verificado com o intermediário fixado. Retratos seguintes: `risco funceme-download --refresh`."
+}

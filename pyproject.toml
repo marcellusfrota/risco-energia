@@ -1,0 +1,68 @@
+[project]
+name = "risco-energia-ce"
+version = "0.0.1"
+description = "Pesquisa de viabilidade: risco de interrupções não programadas de energia no Ceará a partir de dados públicos."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "certifi>=2026.11.20",
+    "duckdb>=2.0.1",
+    "geopandas>=1.2.0",
+    "httpx>=0.29.0",
+    "lightgbm>=4.7.0",
+    "pyarrow>=26.0.1",
+    "pyogrio>=0.13.0",
+    "pyproj>=3.8.0",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1",
+    "shapely>=2.2.0",
+    "typer>=0.29.3",
+]
+
+[project.scripts]
+risco = "risco_energia_ce.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/risco_energia_ce"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PTH", "BLE"]
+# Tipografia intencional nos textos em pt-BR dos relatórios (faixas "1–8", "2025 × 2026").
+allowed-confusables = ["–", "×", "−"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tabelas de dados sintéticos ficam mais legíveis em linhas largas.
+"tests/**" = ["E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["geopandas.*", "pyogrio.*", "shapely.*", "pyarrow.*", "pandas.*", "sklearn.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-m 'not integration' --import-mode=importlib"
+markers = [
+    "integration: usa amostras reais em cache local; pulado por padrão",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
+]

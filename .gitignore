@@ -1,0 +1,58 @@
+# O repositório guarda só o código: pacote Python, testes, configuração lida pelo código,
+# a página do produto (HTML/CSS/JS) e as dependências fixadas. Dados, documentação,
+# relatórios e arquivos de ferramentas ficam apenas na máquina local.
+
+# ---------- Dados (brutos, intermediários e gerados): nunca versionar ----------
+data/
+*.parquet
+*.gpkg
+*.gdb/
+*.gdb.zip
+*.zip
+*.csv
+*.xlsx
+
+# ---------- Documentação, relatórios e notas: só locais ----------
+docs/
+reports/
+SPECS.md
+README.md
+# Anotação de contexto (índice do El Niño); o código não lê este arquivo.
+config/cpc_roni.json
+
+# ---------- Editores ----------
+.vscode/
+.idea/
+*.code-workspace
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+*.egg-info/
+.ipynb_checkpoints/
+
+# ---------- Segredos e credenciais ----------
+.env
+.env.*
+!.env.example
+*.key
+*.p12
+*.pfx
+
+# ---------- Sistema operacional, logs e temporários ----------
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "result": {
+    "name": "interrupcoes-sintetico",
+    "title": "Interrupções (fixture sintética)",
+    "license_title": "Open Data Commons Open Database License (ODbL)",
+    "metadata_modified": "2026-01-01T00:00:00",
+    "resources": [
+      {"id": "dict-new", "name": "Dicionário de dados (dados a partir de jan/2026)", "format": "PDF", "size": 100, "url": "https://example.test/dict-new.pdf", "last_modified": null},
+      {"id": "dict-old", "name": "Dicionário de dados (dados até dez/2025)", "format": "PDF", "size": "", "url": "https://example.test/dict-old.pdf", "last_modified": null},
+      {"id": "z2017", "name": "interrupcoes-2017", "format": "ZIP", "size": 1000, "url": "https://example.test/2017.zip", "last_modified": null},
+      {"id": "p2017", "name": "interrupcoes-2017.parquet", "format": "PARQUET", "size": 900, "url": "https://example.test/2017.parquet", "last_modified": null},
+      {"id": "z2025", "name": "interrupcoes-2025", "format": "ZIP", "size": 2000, "url": "https://example.test/2025.zip", "last_modified": null},
+      {"id": "p2025", "name": "interrupcoes-2025.parquet", "format": "parquet", "size": 1900, "url": "https://example.test/2025.parquet", "last_modified": "2026-11-12T17:34:39"},
+      {"id": "p2026", "name": "interrupcoes-2026.parquet", "format": "PARQUET", "size": 1500, "url": "https://example.test/2026.parquet", "last_modified": null},
+      {"id": "readme", "name": "leia-me", "format": "TXT", "size": 10, "url": "https://example.test/leia-me.txt", "last_modified": null}
+    ]
+  }
+}

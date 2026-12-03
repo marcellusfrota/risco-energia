@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "result": {
+    "name": "bdgd-sintetico",
+    "title": "BDGD (fixture sintética)",
+    "license_title": "Open Data Commons Open Database License (ODbL)",
+    "resources": [
+      {"id": "hub-link", "name": "BDGD", "format": "link", "size": null, "url": "https://example.test/hub"}
+    ]
+  }
+}

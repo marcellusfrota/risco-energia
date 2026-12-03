@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "result": {
+    "name": "ocorrencias-sintetico",
+    "title": "Ocorrências (fixture sintética)",
+    "license_title": null,
+    "resources": [
+      {"id": "o2024", "name": "ocorrencias-2024.parquet", "format": "PARQUET", "size": 398339001, "url": "https://example.test/o2024.parquet"},
+      {"id": "o2025", "name": "ocorrencias-2025.parquet", "format": "PARQUET", "size": 398348769, "url": "https://example.test/o2025.parquet"},
+      {"id": "o2026", "name": "ocorrencias-2026.parquet", "format": "PARQUET", "size": 398343269, "url": "https://example.test/o2026.parquet"}
+    ]
+  }
+}

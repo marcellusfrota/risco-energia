@@ -1,0 +1,13 @@
+{
+  "type": "FeatureCollection",
+  "numberMatched": 6,
+  "numberReturned": 6,
+  "features": [
+    {"id": "item2025", "properties": {"title": "Enel_CE_2025", "name": "Enel_CE_2025.gdb.zip", "type": "File Geodatabase", "tags": ["BDGD", "ENEL_CE", "2025-12-31"], "size": 3000, "modified": 1788236300000}},
+    {"id": "item2024", "properties": {"title": "Enel_CE_2024", "name": "Enel_CE_2024.gdb.zip", "type": "File Geodatabase", "tags": ["BDGD", "ENEL_CE", "2024-12-31"], "size": 2900, "modified": null}},
+    {"id": "item2016", "properties": {"title": "Enel_CE_2016", "name": "Enel_CE_2016.gdb.zip", "type": "File Geodatabase", "tags": ["BDGD", "ENEL_CE", "2016-12-31"], "size": 100}},
+    {"id": "other", "properties": {"title": "Outra_2025", "name": "Outra_2025.gdb.zip", "type": "File Geodatabase", "tags": ["BDGD", "OUTRA", "2025-12-31"], "size": 50}},
+    {"id": "doc", "properties": {"title": "Manual ENEL_CE", "name": "manual.pdf", "type": "PDF", "tags": ["BDGD", "ENEL_CE"], "size": 10}},
+    {"id": "twodates", "properties": {"title": "Ambiguo", "name": "ambiguo.gdb.zip", "type": "File Geodatabase", "tags": ["BDGD", "ENEL_CE", "2022-10-31", "2022-12-31"], "size": 70}}
+  ]
+}
