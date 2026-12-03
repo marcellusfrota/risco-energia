@@ -34,6 +34,8 @@ logger = logging.getLogger(__name__)
 PCD_API_URL = "https://api1.funceme.br/"
 # Velocidade do vento (média, máxima, rajada; 2 m e 10 m). Direção e desvio ficam de fora.
 SPEED_SENSORS = frozenset({"18", "20", "30", "31", "50", "62"})
+# Temperatura do ar a 2 m: média (2) e máxima (3) diárias (D-029, caminho do calor).
+TEMPERATURE_SENSORS = frozenset({"2", "3"})
 HALVES = (("01-01", "06-30"), ("07-01", "12-31"))
 
 
@@ -124,11 +126,15 @@ def valid_files(registry: Path) -> set[str]:
 
 
 def plan_tasks(
-    sensors_by_station: dict[str, list[str]], years: Iterable[int], done: set[str]
+    sensors_by_station: dict[str, list[str]],
+    years: Iterable[int],
+    done: set[str],
+    wanted: frozenset[str] = SPEED_SENSORS,
 ) -> list[WindTask]:
+    """Um pedido por estação e semestre, com os sensores de `wanted` que a estação tem."""
     tasks = []
     for station in sorted(sensors_by_station, key=int):
-        speed = sorted(set(sensors_by_station[station]) & SPEED_SENSORS, key=int)
+        speed = sorted(set(sensors_by_station[station]) & wanted, key=int)
         if not speed:
             continue
         for year in years:

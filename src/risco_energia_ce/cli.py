@@ -1,5 +1,6 @@
 """Entrada da linha de comando. Só orquestra; a lógica fica nos módulos de etapa."""
 
+import hashlib
 import json
 import logging
 import shutil
@@ -20,9 +21,12 @@ from risco_energia_ce.config import (
     CIRCUITS_GEO_PATH,
     CIRCUITS_PATH,
     COLUMN_INVENTORY,
+    CPC_RONI_DIR,
     DISTRIBUTOR_CNPJ,
     DISTRIBUTOR_SLUG,
     DOWNLOADS_RECORD,
+    ENSO_EVIDENCE,
+    ENSO_REPORT,
     EVENT_COUNTS,
     EVENTS_PATH,
     EVENTS_REPORT,
@@ -57,6 +61,8 @@ from risco_energia_ce.config import (
     PCD_DAILY_DIR,
     PCD_REGISTRY,
     PCD_SENSORS,
+    PCD_TEMP_DIR,
+    PCD_TEMP_REGISTRY,
     PREVALENCE,
     PROJECT_ROOT,
     RAIN_BUFFER_KM,
@@ -65,6 +71,7 @@ from risco_energia_ce.config import (
     RAIN_FEATURES_COUNTS,
     RAIN_FEATURES_PATH,
     RAIN_MIN_COMPLETENESS,
+    RAIN_NORMAL_YEARS,
     RAIN_REPORT,
     RAIN_STATIONS_PATH,
     RAIN_WINDOW,
@@ -82,6 +89,8 @@ from risco_energia_ce.config import (
     SOURCES_MANIFEST,
     SOURCES_REPORT,
     STUDY_YEARS,
+    TEMP_COUNTS,
+    TEMP_DAILY_PATH,
     TRECHOS_HISTORY_PATH,
     TRECHOS_PATH,
     WEATHER_EVIDENCE,
@@ -110,6 +119,7 @@ from risco_energia_ce.ingestion.download import (
     run_downloads,
 )
 from risco_energia_ce.ingestion.funceme_rain import counts_dict, parse_rain_zip, write_rain_tables
+from risco_energia_ce.ingestion.funceme_temperature import parse_temperature
 from risco_energia_ce.ingestion.funceme_wind import parse_wind, station_percentiles, wind_stations
 from risco_energia_ce.ingestion.interruptions import ExtractCounts, extract_distributor
 from risco_energia_ce.matching.feeder_join import RULES, build_join_audit, join_metrics
@@ -145,6 +155,7 @@ from risco_energia_ce.product.site_data import build_site_data, customer_hours
 from risco_energia_ce.profiling.audit import YearInputs, run_schema_audit
 from risco_energia_ce.profiling.columns import connect
 from risco_energia_ce.reporting.benchmark_report import render_benchmark_report
+from risco_energia_ce.reporting.enso_report import render_enso_report
 from risco_energia_ce.reporting.events_report import render_events_report
 from risco_energia_ce.reporting.funceme_report import render_funceme_report
 from risco_energia_ce.reporting.geo_report import render_geo_report
@@ -161,10 +172,17 @@ from risco_energia_ce.reporting.sources_report import (
 )
 from risco_energia_ce.reporting.weather_report import render_weather_report
 from risco_energia_ce.sources import funceme, funceme_pcd, inmet
+from risco_energia_ce.sources.cpc_roni import latest_roni_page, parse_roni_table
 from risco_energia_ce.sources.discover import discover_sources
 from risco_energia_ce.sources.http import make_client
 from risco_energia_ce.sources.manifest import load_manifest, write_manifest
 from risco_energia_ce.sources.models import Selection
+from risco_energia_ce.validation.enso_context import (
+    add_anomaly,
+    build_enso_context,
+    rain_by_period,
+)
+from risco_energia_ce.validation.enso_mechanisms import build_mechanism_context
 from risco_energia_ce.validation.event_counts import count_tables
 from risco_energia_ce.validation.history_audit import history_audit
 from risco_energia_ce.validation.label_prevalence import label_prevalence
@@ -717,6 +735,53 @@ def funceme_wind_download_cmd(
     typer.echo(f"Válidas nesta execução: {ok} de {len(tasks)}. Registro: {PCD_REGISTRY}")
 
 
+@app.command("funceme-temp-download")
+def funceme_temp_download_cmd() -> None:
+    """D-029: coleta a temperatura do ar diária (média e máxima) das mesmas PCDs do vento."""
+    if not PCD_CATALOG.exists() or not PCD_SENSORS.exists():
+        typer.echo("Catálogo ou sensores ausentes: rode `funceme-wind-download`.", err=True)
+        raise typer.Exit(EXIT_SOURCE_ERROR)
+    items = json.loads(PCD_CATALOG.read_text(encoding="utf-8"))["data"]["list"]
+    stations = funceme_pcd.ce_automatic_stations(items, min(WIND_YEARS))
+    sensors: dict[str, list[str]] = json.loads(PCD_SENSORS.read_text(encoding="utf-8"))
+    done = funceme_pcd.valid_files(PCD_TEMP_REGISTRY)
+    tasks = funceme_pcd.plan_tasks(
+        {s: sensors[s] for s in stations if s in sensors},
+        WIND_YEARS,
+        done,
+        wanted=funceme_pcd.TEMPERATURE_SENSORS,
+    )
+    typer.echo(f"{len(stations)} estações; {len(done)} respostas válidas; {len(tasks)} pendentes")
+    try:
+        with make_client() as client:
+            ok = funceme_pcd.run_tasks(client, tasks, PCD_TEMP_DIR, PCD_TEMP_REGISTRY)
+    except RiscoEnergiaError as exc:
+        typer.echo(f"Erro ao baixar a temperatura: {exc}", err=True)
+        raise typer.Exit(EXIT_SOURCE_ERROR) from exc
+    typer.echo(f"Válidas nesta execução: {ok} de {len(tasks)}. Registro: {PCD_TEMP_REGISTRY}")
+
+
+@app.command("build-temperature")
+def build_temperature_cmd() -> None:
+    """D-029: temperatura do ar diária (média e máxima) por estação, com contagens."""
+    try:
+        daily, counts = parse_temperature(PCD_TEMP_DIR, PCD_TEMP_REGISTRY)
+    except RiscoEnergiaError as exc:
+        typer.echo(f"Erro na temperatura: {exc}", err=True)
+        raise typer.Exit(EXIT_SOURCE_ERROR) from exc
+    TEMP_DAILY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    daily.to_parquet(TEMP_DAILY_PATH, index=False)
+    TEMP_COUNTS.write_text(
+        json.dumps(asdict(counts), ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    typer.echo(
+        f"{counts.estacoes_com_valor} estações, {counts.estacao_dias} estação-dias; "
+        f"mantidos {counts.mantidos} de {counts.valores_lidos} valores. {TEMP_DAILY_PATH}"
+    )
+
+
 @app.command("build-wind-features")
 def build_wind_features_cmd() -> None:
     """D-016: vento diário por estação, percentis na própria estação e variáveis por circuito."""
@@ -906,6 +971,61 @@ def holdout_cmd(
     )
     typer.echo(f"Recomendação do gate F1: {payload['gate']['recomendacao']}")
     typer.echo(f"Relatório: {HOLDOUT_REPORT}")
+
+
+@app.command("enso-context")
+def enso_context_cmd() -> None:
+    """Contexto ENSO (D-010): El Niño × chuva × interrupções na quadra chuvosa (descritivo)."""
+    for path in (RAIN_DAILY_PATH, TRECHOS_PATH, PANEL_PATH, CIRCUITS_GEO_PATH):
+        if not path.exists():
+            typer.echo(f"{path} ausente: rode as etapas anteriores.", err=True)
+            raise typer.Exit(EXIT_SOURCE_ERROR)
+    try:
+        page = latest_roni_page(CPC_RONI_DIR)
+        roni = parse_roni_table(page.read_text(encoding="utf-8", errors="replace"))
+    except RiscoEnergiaError as exc:
+        typer.echo(f"Erro no RONI: {exc}", err=True)
+        raise typer.Exit(EXIT_SOURCE_ERROR) from exc
+    trechos = [p for p in (TRECHOS_HISTORY_PATH, TRECHOS_PATH) if p.exists()]
+    uc_total = float(pd.read_parquet(CIRCUITS_GEO_PATH, columns=["uc_total"])["uc_total"].sum())
+    panel = pd.read_parquet(PANEL_PATH, columns=["dia", "mes_do_ano", "y_k100"])
+    con = connect()
+    result = build_enso_context(con, roni, RAIN_DAILY_PATH, trechos, uc_total, panel)
+    if WIND_DAILY_PATH.exists():
+        rain_monthly = add_anomaly(
+            rain_by_period(con, RAIN_DAILY_PATH, "mes"),
+            "chuva_mm",
+            "anomalia_chuva",
+            RAIN_NORMAL_YEARS,
+            "mes",
+        )
+        result["mecanismos"] = build_mechanism_context(
+            con,
+            roni,
+            rain_monthly,
+            WIND_DAILY_PATH,
+            trechos,
+            uc_total,
+            temp_path=TEMP_DAILY_PATH if TEMP_DAILY_PATH.exists() else None,
+        )
+    result["fonte_roni"] = {
+        "arquivo": page.name,
+        "sha256": hashlib.sha256(page.read_bytes()).hexdigest(),
+    }
+    ENSO_EVIDENCE.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2, default=str) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    ENSO_REPORT.write_text(render_enso_report(result), encoding="utf-8", newline="\n")
+    longa, mensal = result["serie_longa"], result["mensal"]
+    typer.echo(
+        f"Chuva × El Niño ({longa['n_anos']} quadras): "
+        f"Spearman {longa['spearman_roni_chuva']:.2f}; "
+        f"chuva × horas mês a mês: {mensal['spearman_chuva_horas']:.2f} "
+        f"(quadra: {mensal['spearman_chuva_horas_quadra']:.2f})"
+    )
+    typer.echo(f"Relatório: {ENSO_REPORT}")
 
 
 @app.command("build-site")

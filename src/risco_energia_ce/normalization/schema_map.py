@@ -40,9 +40,19 @@ class InterruptionSchema:
     emergency_event_sql: str = "NULL"
 
 
+# Até meados de 2023 o separador é '-' ('Interna-Não programada-Meio ambiente-Vento'); depois,
+# ';'. Origem, tipo e grupo nunca têm hífen; o detalhe pode ter ('Curto-circuito') ou faltar
+# ('Interna-Não programada-Não classificada'). Conferido nos arquivos de 2018–2023 (D-028).
+_FATO_HYPHEN = "^([^-]*)-([^-]*)-([^-]*)(?:-(.*))?$"
+
+
 def _fato_part(index: int) -> str:
     """Parte `index` (1-4) de DscFatoGeradorInterrupcao ('Origem;Tipo;Causa;Detalhe')."""
-    return f"NULLIF(trim(split_part(\"DscFatoGeradorInterrupcao\", ';', {index})), '')"
+    col = '"DscFatoGeradorInterrupcao"'
+    return (
+        f"NULLIF(trim(CASE WHEN strpos({col}, ';') > 0 THEN split_part({col}, ';', {index}) "
+        f"ELSE regexp_extract({col}, '{_FATO_HYPHEN}', {index}) END), '')"
+    )
 
 
 SCHEMAS: dict[int, InterruptionSchema] = {

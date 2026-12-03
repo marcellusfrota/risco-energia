@@ -26,6 +26,13 @@ def test_plan_tasks_uses_speed_sensors_halves_and_skips_done() -> None:
     assert "data_inicio=2025-07-01 00:00:00&data_fim=2025-12-31 23:59:59" in tasks[2].url()
 
 
+def test_plan_tasks_for_temperature_sensors() -> None:
+    sensors = {"12": ["2", "3", "4", "9", "30"], "7": ["9"]}
+    tasks = funceme_pcd.plan_tasks(sensors, [2025], set(), wanted=funceme_pcd.TEMPERATURE_SENSORS)
+    assert [t.filename for t in tasks] == ["12_2025_s1.json", "12_2025_s2.json"]
+    assert tasks[0].sensors == "2,3"  # mínima (4) e interna (9) ficam de fora
+
+
 def test_ce_automatic_stations() -> None:
     items = [
         {"id": 12, "municipio": "2304400", "modelo": 1, "dt_ult_atual": "2026-11-25"},

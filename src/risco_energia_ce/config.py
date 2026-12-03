@@ -71,6 +71,11 @@ PCD_CATALOG = PCD_RAW_DIR / "estacoes.json"
 PCD_SENSORS = PCD_RAW_DIR / "sensores_por_estacao.json"
 PCD_DAILY_DIR = PCD_RAW_DIR / "diario"
 PCD_REGISTRY = PCD_RAW_DIR / "diario_registro.jsonl"
+# Temperatura do ar das mesmas estações (D-029): respostas brutas e registro próprios.
+PCD_TEMP_DIR = PCD_RAW_DIR / "temperatura"
+PCD_TEMP_REGISTRY = PCD_RAW_DIR / "temperatura_registro.jsonl"
+TEMP_DAILY_PATH = INTERIM_DIR / "funceme_temperatura_diaria.parquet"
+TEMP_COUNTS = REPORTS_DIR / "f1_temperatura.json"
 WIND_YEARS: tuple[int, ...] = tuple(range(2018, 2027))
 WIND_DAILY_PATH = INTERIM_DIR / "funceme_vento_diario.parquet"
 WIND_STATIONS_PATH = INTERIM_DIR / "funceme_vento_estacoes.parquet"
@@ -103,6 +108,17 @@ RELIABILITY_REPORT = REPORTS_DIR / "produto_ficha_2025.md"
 SITE_DIR = DATA_DIR / "site"
 SITE_MIN_UC = 50
 SITE_PROFILE_FIRST_YEAR = 2018
+
+# Quadra chuvosa do Ceará (FUNCEME): fevereiro a maio.
+QUADRA_CHUVOSA: tuple[int, ...] = (2, 3, 4, 5)
+# Contexto ENSO (D-010, D-028): página do índice RONI do CPC/NOAA salva em data/raw/cpc_roni/
+# (roni_AAAA-MM-DD.html), normal climatológica da OMM para a chuva e anos completos de
+# interrupções para a referência mensal.
+CPC_RONI_DIR = RAW_DIR / "cpc_roni"
+RAIN_NORMAL_YEARS: tuple[int, int] = (1991, 2020)
+OUTAGE_REFERENCE_YEARS: tuple[int, int] = (2018, 2025)
+ENSO_EVIDENCE = REPORTS_DIR / "f1_enso.json"
+ENSO_REPORT = REPORTS_DIR / "f1_enso.md"
 IBGE_MUNICIPALITIES = RAW_DIR / "ibge" / "municipios_ce.json"
 
 # Intermediários que servidores de fontes públicas deixam de enviar na cadeia TLS, fixados

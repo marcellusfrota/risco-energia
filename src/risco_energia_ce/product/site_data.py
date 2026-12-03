@@ -14,6 +14,7 @@ import duckdb
 import numpy as np
 import pandas as pd
 
+from risco_energia_ce.config import QUADRA_CHUVOSA
 from risco_energia_ce.normalization.trechos import CLASS_UNPLANNED
 from risco_energia_ce.product.reliability import CAUSE_LABELS
 from risco_energia_ce.profiling.columns import parquet_relation
@@ -22,8 +23,6 @@ logger = logging.getLogger(__name__)
 
 MAIN_CAUSES = ("Meio ambiente", "Próprias do sistema", "Terceiros")
 OTHER_CAUSE = "Outras"
-# Quadra chuvosa do Ceará (FUNCEME): fevereiro a maio.
-QUADRA_CHUVOSA = (2, 3, 4, 5)
 # Nomes do dia a dia para os grupos de causa da ANEEL, conferidos nos dados (spec §4.1):
 # composição de out/2025–set/2026 em horas × consumidores.
 CAUSE_COPY: dict[str, dict[str, str]] = {

@@ -52,7 +52,8 @@ class WindCounts:
             raise DataSchemaError(f"Contagens do vento não fecham: {asdict(self)}")
 
 
-def _read_points(raw_dir: Path, files: list[str]) -> tuple[pd.DataFrame, int]:
+def read_points(raw_dir: Path, files: list[str]) -> tuple[pd.DataFrame, int]:
+    """Pontos (estação, sensor, data, valor bruto) das respostas e quantas vieram vazias."""
     rows: list[tuple[int, str, str, object]] = []
     empty = 0
     for name in files:
@@ -86,7 +87,7 @@ def parse_wind(raw_dir: Path, registry: Path) -> tuple[pd.DataFrame, WindCounts]
         raise DataSchemaError(
             f"Nenhuma resposta válida em {registry}: rode `risco funceme-wind-download`."
         )
-    points, empty = _read_points(raw_dir, files)
+    points, empty = read_points(raw_dir, files)
     read = len(points)
     points["valor"] = pd.to_numeric(points["valor_bruto"], errors="coerce")
     non_numeric = points["valor"].isna()
